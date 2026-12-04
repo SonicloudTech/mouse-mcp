@@ -207,3 +207,5 @@ Integrating smart-mouse hardware into your own application? [uMouse SDK](https:/
 ## License
 
 The MCP server code is released under the [MIT license](LICENSE). The native SDK ships as closed-source DLLs with a public header (`include/umouse_sdk.h`).
+
+osai-verify: e19396ea54c89d310a20
