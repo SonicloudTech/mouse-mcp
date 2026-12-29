@@ -28,7 +28,7 @@
     "gifenc": "^1.0.3",
     "koffi": "^2.9.0",
     "pngjs": "^7.0.0",
-    "zod": "^3.24.0"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
