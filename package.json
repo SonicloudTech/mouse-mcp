@@ -1,6 +1,6 @@
 {
   "name": "umouse-mcp",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "MCP server for Sonicloud uMouse SDK (smart mouse hardware for agents)",
   "private": true,
   "main": "mcp/dist/index.js",

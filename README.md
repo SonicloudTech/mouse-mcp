@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[![release](https://img.shields.io/badge/MCPB-v0.1.1-blue)](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.1)
+[![release](https://img.shields.io/badge/MCPB-v0.1.2-blue)](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-published-008060)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.SonicloudTech%2Fmouse-mcp/versions/latest)
 [![code license](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 ![platform](https://img.shields.io/badge/platform-Windows%20x64-6f42c1.svg)
@@ -18,16 +18,18 @@ Give AI agents a **real hardware mouse**. uMouse MCP is a Model Context Protocol
 
 | Package | Download | Requirements |
 |---|---|---|
-| MCPB · Windows x64 · v0.1.1 | [Download MCPB](https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.1/umouse-mcp-0.1.1-win-x64.mcpb) · [Release notes and SHA-256](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.1) | MCPB-compatible client; compatible uMouse hardware; x64 Node.js 22+ |
-| Windows x64 · v0.1.0 | [Download ZIP](https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.0/umouse-mcp-os-win-x64-0.1.0.zip) · [Release notes and SHA-256](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.0) | Compatible uMouse device and firmware; Node.js installed separately |
+| MCPB · Windows x64 · v0.1.2 | [Download MCPB](https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.2/umouse-mcp-0.1.2-win-x64.mcpb) · [Release notes and SHA-256](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2) | MCPB-compatible client; compatible uMouse hardware; x64 Node.js 22+ |
+| Windows x64 · v0.1.2 | [Download ZIP](https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.2/umouse-mcp-os-win-x64-0.1.2.zip) · [Release notes and SHA-256](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2) | Compatible uMouse device and firmware; Node.js installed separately |
 
-[All releases](https://github.com/SonicloudTech/mouse-mcp/releases) · [Gitee release mirror](https://gitee.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.0)
+[All releases](https://github.com/SonicloudTech/mouse-mcp/releases) · [Gitee release mirror](https://gitee.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2)
 
-**MCPB installation:** import the `.mcpb` into a client that supports MCPB Node extensions. Version 0.1.1 wraps the legacy 0.1.0 runtime, includes no cloud credentials, and defaults speech recognition to `disabled`; `windows-speech` is the optional local provider. Data defaults to `~/.umouse-mcp-mcpb`. See the [bilingual MCPB guide](mcpb/README.md). Published in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.SonicloudTech%2Fmouse-mcp/versions/latest) as `io.github.SonicloudTech/mouse-mcp`; metadata in [`server.json`](server.json), [publication and validation](mcpb/PUBLISHING.md).
+**MCPB installation:** import the `.mcpb` into a client that supports MCPB Node extensions. Version 0.1.2 wraps the legacy 0.1.2 runtime, includes no cloud credentials, and defaults speech recognition to `disabled`; `windows-speech` is the optional local provider. Data defaults to `~/.umouse-mcp-mcpb`. See the [bilingual MCPB guide](mcpb/README.md). Published in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.SonicloudTech%2Fmouse-mcp/versions/latest) as `io.github.SonicloudTech/mouse-mcp`; metadata in [`server.json`](server.json), [publication and validation](mcpb/PUBLISHING.md).
+
+**Security update (v0.1.2):** the `sinicloud` streaming provider now connects over `wss://` (TLS) and refuses plain `ws://` except for loopback hosts. Earlier legacy ZIP/source builds streamed live microphone audio and the short-lived access token over an unencrypted `ws://` socket. Upgrade to v0.1.2 — existing installations switch to TLS automatically, no configuration change is needed. MCPB 0.1.1 was not affected (its launcher only permits `disabled` / `windows-speech`). Details: [SECURITY.md](SECURITY.md).
 
 The ZIP includes production Node dependencies, native SDK DLLs, the voice preview UI and VC runtime libraries. No `npm install` or compilation is required to use the release; Node.js itself is **not** bundled.
 
-**Release and source are different installation paths:** the v0.1.0 installer registers the legacy stdio entry, `mcp/dist/index.js`. The shared-v2 tools, native host and acceptance lab described below belong to the source implementation. This ZIP is not a complete shared-v2 bundle: it does not contain that native host or the acceptance lab. Use the installed server's tool list and the README shipped inside the ZIP for release-specific behavior.
+**Release and source are different installation paths:** the v0.1.2 installer registers the legacy stdio entry, `mcp/dist/index.js`. The shared-v2 tools, native host and acceptance lab described below belong to the source implementation. This ZIP is not a complete shared-v2 bundle: it does not contain that native host or the acceptance lab. Use the installed server's tool list and the README shipped inside the ZIP for release-specific behavior.
 
 ## Quick start
 
@@ -111,7 +113,7 @@ ASR here is not a black box tied to one vendor — it is a tiny interface contra
 | `http` | Custom transcription endpoint: multipart WAV in, `{"text"}` out |
 | `disabled` | Dictation off; a missing provider degrades gracefully to `asr_unavailable` |
 
-Credentials travel only through configuration and are **hot-read per session — swap keys without a restart**: by default a JSON file at `<data-dir>/sinicloud_asr.json` (`appId / apiKey / apiSecret / userId / lanid / streamUrl / tokenUrl`); environment variables `UMSDK_ASR_APP_ID / UMSDK_ASR_API_KEY / UMSDK_ASR_API_SECRET / …` override the file. Never hardcoded, never printed, never logged, never committed. The **legacy v0.1.0 ZIP** ships a trial credential for the open platform; replace it with your own key for production use. The **v0.1.1 MCPB** contains no cloud credentials and accepts only `disabled` (default) or `windows-speech`. See [mcp/SHARED-V2.md](mcp/SHARED-V2.md) for the full source provider matrix.
+Credentials travel only through configuration and are **hot-read per session — swap keys without a restart**: by default a JSON file at `<data-dir>/sinicloud_asr.json` (`appId / apiKey / apiSecret / userId / lanid / streamUrl / tokenUrl`); environment variables `UMSDK_ASR_APP_ID / UMSDK_ASR_API_KEY / UMSDK_ASR_API_SECRET / …` override the file. Never hardcoded, never printed, never logged, never committed. The streaming endpoint defaults to `wss://` (TLS); plain `ws://` is accepted only for loopback hosts, and the legacy plaintext platform URL shipped with v0.1.0 is upgraded to `wss://` automatically. The **legacy ZIP** ships a shared public trial credential for the open platform; replace it with your own key for production use. The **MCPB** contains no cloud credentials and accepts only `disabled` (default) or `windows-speech`. See [mcp/SHARED-V2.md](mcp/SHARED-V2.md) for the full source provider matrix.
 
 ## Shared-v2 adaptive positioning
 
@@ -125,7 +127,7 @@ Windows pointer ballistics ("Enhance pointer precision") make the protocol-dots 
 
 ## Shared-v2 reference acceptance
 
-After preparing a complete shared-v2 build, follow the [acceptance setup guide](mcp/acceptance/README.md). The lab is in this repository, not the v0.1.0 ZIP.
+After preparing a complete shared-v2 build, follow the [acceptance setup guide](mcp/acceptance/README.md). The lab is in this repository, not the release ZIP.
 
 32 cases verify effects in closed loop on a real browser page: left / right / middle click counts, double-click interval, wheel `scrollTop`, drag linearity, 1 px bullseye hits.
 
@@ -142,6 +144,7 @@ node run-matrix.mjs
 - Locked screen / UAC / secure desktop: key actions are rejected with `button_feedback_input_desktop_unavailable` — that is a safety property, not a bug.
 - `effectConfirmed` is always `false`: transport success ≠ application effect; the acceptance lab's page evidence is the ground truth.
 - ASR credentials enter only via local config file and environment variables — never committed, printed or logged; `recover` requires a human carrying `--hardware-reset-confirmed`.
+- Streaming ASR audio and the access token travel only over `wss://` (TLS); a non-loopback `ws://` endpoint is rejected before a token is requested. See [SECURITY.md](SECURITY.md).
 
 <a id="faq"></a>
 
@@ -153,7 +156,7 @@ No. uMouse MCP needs compatible uMouse hardware and firmware that implement its 
 
 ### Which package should I use with an MCP client?
 
-Use the [v0.1.1 MCPB](mcpb/README.md) with a client that supports MCPB Node extensions, or the [v0.1.0 ZIP and manual configuration](#quick-start) for a stdio MCP client. Both require Windows x64, Node.js 22 x64, and compatible hardware. MCPB 0.1.1 packages the legacy 0.1.0 runtime; neither release includes the shared-v2 native host or acceptance lab. Check the installed server's tool list before using source-only examples.
+Use the [v0.1.2 MCPB](mcpb/README.md) with a client that supports MCPB Node extensions, or the [v0.1.2 ZIP and manual configuration](#quick-start) for a stdio MCP client. Both require Windows x64, Node.js 22 x64, and compatible hardware. MCPB 0.1.2 packages the legacy 0.1.2 runtime; neither release includes the shared-v2 native host or acceptance lab. Check the installed server's tool list before using source-only examples.
 
 ### Does this MCP server support macOS or Linux?
 

@@ -3,7 +3,7 @@
   "name": "io.github.SonicloudTech/mouse-mcp",
   "title": "uMouse MCP",
   "description": "USB HID mouse control and voice dictation for Windows x64. Requires compatible uMouse hardware.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "repository": {
     "url": "https://github.com/SonicloudTech/mouse-mcp",
     "source": "github",
@@ -13,9 +13,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.1/umouse-mcp-0.1.1-win-x64.mcpb",
-      "version": "0.1.1",
-      "fileSha256": "bcfb7feaeaaaec41dac45492482932f6def986c1be154e3d39b6b5dd7f2d6552",
+      "identifier": "https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.2/umouse-mcp-0.1.2-win-x64.mcpb",
+      "version": "0.1.2",
+      "fileSha256": "1457f2930c9034a298b6bd6e7c34e898c3697e920d3849ff8cc6fa7240dfa909",
       "transport": { "type": "stdio" }
     }
   ]

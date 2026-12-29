@@ -2,11 +2,15 @@
  * sinicloud-asr.test.mjs —— Sonicloud 流式识别 provider 单测
  * 全离线：fake WebSocket / fake fetch，不触网络、不触真实凭据。
  * 覆盖：token 签名/缓存/刷新、鉴权重连一次、协议帧映射（1000/0/End/1001/-2/
- * 40xx/50xx）、>80B 分帧与尾包补零、endQueued、取消、错误脱敏、凭据热换。
+ * 40xx/50xx）、>80B 分帧与尾包补零、endQueued、取消、错误脱敏、凭据热换、
+ * 流地址准入（默认 wss://；ws:// 仅限回环；旧明文平台地址升级 wss；其余在取 token 之前即拒绝）。
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const CREDS = { appId: 'app-1', apiKey: 'key-1', apiSecret: 'secret-1', userId: 'u1', lanid: 0 };
 
@@ -84,7 +88,7 @@ test('token 签名按平台规则 md5(appId+apiKey+timeStamp+apiSecret)，URL �
   const expectSign = createHash('md5').update(`${CREDS.appId}${CREDS.apiKey}${body.timeStamp}${CREDS.apiSecret}`).digest('hex');
   assert.equal(body.appId, CREDS.appId);
   assert.equal(body.sign, expectSign, '签名规则正确');
-  assert.match(p.urls[0], /^wss?:\/\/[^/]+\/talentStreamAsr\?X-SC-Authorization=T1&X-SC-User-Id=u1&lanid=0$/);
+  assert.match(p.urls[0], /^wss:\/\/[^/]+\/talentStreamAsr\?X-SC-Authorization=T1&X-SC-User-Id=u1&lanid=0$/);
   provider.cancel();
 });
 
@@ -386,5 +390,101 @@ test('错误与告警消息脱敏：不含凭据、token、URL', async () => {
   const blob = JSON.stringify(log) + JSON.stringify(p.fetcher.calls.map(c => c.url));
   for (const secret of [CREDS.apiKey, CREDS.apiSecret]) {
     assert.ok(!blob.includes(secret), '凭据不泄漏到事件/错误');
+  }
+});
+
+// ---------- 安全：流地址必须 TLS（麦克风音频与令牌同连接传输，不得明文跨网） ----------
+
+test('安全：默认流地址为 wss://openapi（常量唯一来源）', async () => {
+  const { DEFAULT_STREAM_URL } = await import('../dist/sinicloud-asr.js');
+  assert.equal(DEFAULT_STREAM_URL, 'wss://openapi.sinicloud.com/talentStreamAsr');
+});
+
+test('流地址归一：wss 原样放行；ws 仅限回环（localhost / 127.0.0.0/8 / ::1）；其余拒绝', async () => {
+  const { resolveStreamUrl } = await import('../dist/sinicloud-asr.js');
+  for (const url of [
+    'wss://openapi.sinicloud.com/talentStreamAsr', 'wss://asr.example.com', 'wss://127.0.0.1:9', 'wss://[::1]:9/x',
+    'ws://127.0.0.1', 'ws://127.0.0.1:8080/talentStreamAsr', 'ws://127.8.8.8:9/x', 'ws://2130706433/x',
+    'ws://localhost', 'ws://localhost:8080/x', 'WS://LOCALHOST/x', 'ws://[::1]:8080/x',
+  ]) assert.equal(resolveStreamUrl(url), url, `应放行：${url}`);
+  for (const url of [
+    'ws://asr.example.com', 'ws://192.168.1.2:8080/x', 'ws://10.0.0.1', 'ws://0.0.0.0:8080', 'ws://[::]',
+    'ws://openapi.sinicloud.com/other', 'ws://openapi.sinicloud.com:8080/talentStreamAsr', 'ws://openapi.sinicloud.com/talentStreamAsr?x=1',
+    'ws://openapi.sinicloud.com.evil.com/talentStreamAsr', 'ws://localhost.evil.com', 'ws://127.0.0.1.evil.com',
+    'ws://127.0.0.1@evil.com', 'ws://127.0.0.1:8080@evil.com', 'ws://evil.com/127.0.0.1', 'ws://[::1].evil.com',
+    'ws://[::ffff:127.0.0.1]', 'http://127.0.0.1', 'https://openapi.sinicloud.com', 'ftp://127.0.0.1', 'not a url', '',
+  ]) assert.equal(resolveStreamUrl(url), null, `应拒绝：${url}`);
+});
+
+test('安全：旧版随包配置的明文平台地址静默升级为 wss（升级用户零改动，连接走 TLS）', async () => {
+  const { DEFAULT_STREAM_URL, resolveStreamUrl } = await import('../dist/sinicloud-asr.js');
+  for (const url of ['ws://openapi.sinicloud.com/talentStreamAsr', 'ws://OPENAPI.SINICLOUD.COM/talentStreamAsr']) {
+    assert.equal(resolveStreamUrl(url), DEFAULT_STREAM_URL, `应升级为 wss：${url}`);
+  }
+  const p = await makeProvider({ creds: { ...CREDS, streamUrl: 'ws://openapi.sinicloud.com/talentStreamAsr' } });
+  const { log, events } = makeEvents();
+  const provider = p.factory(events, { sessionId: 's1', deviceId: 'd1' });
+  provider.begin({ sessionId: 's1', deviceId: 'd1' });
+  await settle();
+  assert.equal(p.sockets.length, 1, '建连接');
+  assert.match(p.urls[0], /^wss:\/\/openapi\.sinicloud\.com\/talentStreamAsr\?X-SC-Authorization=T1&X-SC-User-Id=u1&lanid=0$/);
+  assert.equal(log.terminal, null, '未终态');
+  provider.cancel();
+});
+
+test('安全：非回环 ws:// 在取 token 之前即拒绝，不建连接', async () => {
+  for (const streamUrl of ['ws://asr.example.com/talentStreamAsr', 'ws://192.168.1.20:8080/x', 'ws://openapi.sinicloud.com/other']) {
+    const p = await makeProvider({ creds: { ...CREDS, streamUrl } });
+    const { log, events } = makeEvents();
+    const provider = p.factory(events, { sessionId: 's1', deviceId: 'd1' });
+    provider.begin({ sessionId: 's1', deviceId: 'd1' });
+    await settle();
+    assert.deepEqual(log.terminal.result, { ok: false, error: 'sinicloud_stream_url_invalid' }, streamUrl);
+    assert.equal(p.fetcher.calls.length, 0, '不取 token');
+    assert.equal(p.sockets.length, 0, '不建连接');
+  }
+});
+
+test('安全：回环 ws:// 放行（本机 mock/联调），地址原样使用', async () => {
+  for (const streamUrl of ['ws://127.0.0.1:8080/talentStreamAsr', 'ws://localhost:8080/talentStreamAsr', 'ws://[::1]:8080/talentStreamAsr']) {
+    const p = await makeProvider({ creds: { ...CREDS, streamUrl } });
+    const { log, events } = makeEvents();
+    const provider = p.factory(events, { sessionId: 's1', deviceId: 'd1' });
+    provider.begin({ sessionId: 's1', deviceId: 'd1' });
+    await settle();
+    assert.equal(log.terminal, null, '未终态');
+    assert.equal(p.sockets.length, 1, '建连接');
+    assert.ok(p.urls[0].startsWith(`${streamUrl}?X-SC-Authorization=T1&`), p.urls[0]);
+    provider.cancel();
+  }
+});
+
+test('安全：重连路径同样准入——换 token 重连前热换成非回环 ws:// 会被拒绝', async () => {
+  let creds = { ...CREDS, streamUrl: 'wss://asr.example.com/x' };
+  const p = await makeProvider({ credsLoader: () => creds, fetchSteps: [{ token: 'TA' }, { token: 'TB' }] });
+  const { log, events } = makeEvents();
+  const provider = p.factory(events, { sessionId: 's1', deviceId: 'd1' });
+  provider.begin({ sessionId: 's1', deviceId: 'd1' });
+  await settle();
+  assert.equal(p.sockets.length, 1);
+  creds = { ...creds, streamUrl: 'ws://asr.example.com/x' };
+  p.sockets[0].open();
+  p.sockets[0].msg({ errCode: '4013', message: 'token invalid' });
+  await settle();
+  assert.equal(p.sockets.length, 1, '不建立第二条连接');
+  assert.deepEqual(log.terminal.result, { ok: false, error: 'sinicloud_stream_url_invalid' });
+});
+
+test('安全：env 默认 streamUrl 为 wss://；文件/环境变量覆盖原样透传（由 provider 准入）', async () => {
+  const { loadConfig } = await import('../dist/env.js');
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'umouse-sinicloud-'));
+  try {
+    const base = { UMSDK_ASR_PROVIDER: 'sinicloud', UMSDK_DATA_DIR: dataDir };
+    assert.equal(loadConfig(base).asrSinicloud.load().streamUrl, 'wss://openapi.sinicloud.com/talentStreamAsr');
+    fs.writeFileSync(path.join(dataDir, 'sinicloud_asr.json'), JSON.stringify({ streamUrl: 'wss://file.example.com/x' }));
+    assert.equal(loadConfig(base).asrSinicloud.load().streamUrl, 'wss://file.example.com/x', '文件覆盖');
+    assert.equal(loadConfig({ ...base, UMSDK_ASR_ENDPOINT: 'ws://127.0.0.1:8080/x' }).asrSinicloud.load().streamUrl, 'ws://127.0.0.1:8080/x', '环境变量优先');
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
   }
 });

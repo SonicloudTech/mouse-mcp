@@ -1,18 +1,18 @@
 # uMouse MCPB for Windows x64 / Windows x64 安装包
 
-MCPB **0.1.1** packages the existing **legacy 0.1.0** stdio server. The JavaScript runtime, native DLLs and production dependencies are preserved from the [v0.1.0 ZIP](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.0). This package does not contain the shared-v2 native host or acceptance lab.
+MCPB **0.1.2** packages the **legacy 0.1.2** stdio server, a security-fix release (the optional cloud streaming provider now uses `wss://` instead of plain `ws://`; this bundle never enables that provider). The JavaScript runtime, native DLLs and production dependencies are preserved from the [v0.1.2 ZIP](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2); see [SECURITY.md](../SECURITY.md). This package does not contain the shared-v2 native host or acceptance lab.
 
-MCPB **0.1.1** 封装现有 **legacy 0.1.0** stdio 服务器。JavaScript 运行文件、原生 DLL 与生产依赖沿用 [v0.1.0 ZIP](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.0)，不包含共享 v2 原生宿主或验收实验室。
+MCPB **0.1.2** 封装 **legacy 0.1.2** stdio 服务器（安全修复版：可选的云端流式识别改用 `wss://` 而非明文 `ws://`；本包本身不会启用该 provider）。JavaScript 运行文件、原生 DLL 与生产依赖沿用 [v0.1.2 ZIP](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2)，详见 [SECURITY.md](../SECURITY.md)；不包含共享 v2 原生宿主或验收实验室。
 
 ## Install / 安装
 
 1. Use Windows x64 with an **x64 Node.js runtime, version 22 or later**. Node.js itself is not included. The MCP client must support MCPB Node servers and provide a compatible Node runtime, or find your installed `node` on PATH.
-2. Download `umouse-mcp-0.1.1-win-x64.mcpb` from the [v0.1.1 release](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.1), then import it using your client's MCPB/extension installation flow.
+2. Download `umouse-mcp-0.1.2-win-x64.mcpb` from the [v0.1.2 release](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2), then import it using your client's MCPB/extension installation flow.
 3. Connect compatible uMouse hardware and firmware. An ordinary USB mouse is not sufficient. Close an unused legacy uMouse connection normally if it already owns the SDK; this package does not forcibly stop other clients.
 4. Call `umouse_status`, `umouse_get_capabilities` and `umouse_list_devices`. Check `sdkStarted`, `lastError`, device availability and capabilities. SDK access and a successful transport write do not prove a physical mouse action; verify the visible result separately.
 
 1. 使用 Windows x64 和 **22 或更高版本的 x64 Node.js**。包内不含 Node.js；MCP 客户端须支持 MCPB Node 服务器并提供兼容运行时，或能从 PATH 找到已安装的 `node`。
-2. 从 [v0.1.1 发布页](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.1)下载 `umouse-mcp-0.1.1-win-x64.mcpb`，通过客户端的 MCPB / 扩展安装功能导入。
+2. 从 [v0.1.2 发布页](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2)下载 `umouse-mcp-0.1.2-win-x64.mcpb`，通过客户端的 MCPB / 扩展安装功能导入。
 3. 连接兼容的 uMouse 硬件与固件，普通 USB 鼠标不能直接替代。若旧版连接已占用 SDK，请正常关闭不再使用的连接；本包不会强制终止其他客户端。
 4. 调用 `umouse_status`、`umouse_get_capabilities` 和 `umouse_list_devices`，检查 `sdkStarted`、`lastError`、设备与能力。SDK 可访问或传输写入成功不代表鼠标动作已生效，实际效果须另行观察确认。
 

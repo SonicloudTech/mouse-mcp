@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-[![release](https://img.shields.io/badge/MCPB-v0.1.1-blue)](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.1)
+[![release](https://img.shields.io/badge/MCPB-v0.1.2-blue)](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-published-008060)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.SonicloudTech%2Fmouse-mcp/versions/latest)
 [![code license](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 ![platform](https://img.shields.io/badge/platform-Windows%20x64-6f42c1.svg)
@@ -18,16 +18,18 @@
 
 | 发布包 | 下载入口 | 使用要求 |
 |---|---|---|
-| MCPB · Windows x64 · v0.1.1 | [下载 MCPB](https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.1/umouse-mcp-0.1.1-win-x64.mcpb) · [版本说明与 SHA-256](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.1) | 支持 MCPB 的客户端；兼容 uMouse 硬件；x64 Node.js 22+ |
-| Windows x64 · v0.1.0 | [下载 ZIP](https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.0/umouse-mcp-os-win-x64-0.1.0.zip) · [版本说明与 SHA-256](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.0) | 兼容的 uMouse 设备与固件；单独安装 Node.js |
+| MCPB · Windows x64 · v0.1.2 | [下载 MCPB](https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.2/umouse-mcp-0.1.2-win-x64.mcpb) · [版本说明与 SHA-256](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2) | 支持 MCPB 的客户端；兼容 uMouse 硬件；x64 Node.js 22+ |
+| Windows x64 · v0.1.2 | [下载 ZIP](https://github.com/SonicloudTech/mouse-mcp/releases/download/v0.1.2/umouse-mcp-os-win-x64-0.1.2.zip) · [版本说明与 SHA-256](https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2) | 兼容的 uMouse 设备与固件；单独安装 Node.js |
 
-[全部版本](https://github.com/SonicloudTech/mouse-mcp/releases) · [Gitee 发布镜像](https://gitee.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.0)
+[全部版本](https://github.com/SonicloudTech/mouse-mcp/releases) · [Gitee 发布镜像](https://gitee.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2)
 
-**MCPB 安装：** 在支持 MCPB Node 扩展的客户端中导入 `.mcpb`。0.1.1 封装旧版 0.1.0 运行文件，不含云端凭据，语音识别默认 `disabled`，可选本地 `windows-speech`。数据默认存入 `~/.umouse-mcp-mcpb`，详见 [MCPB 中英文指南](mcpb/README.md)。已以 `io.github.SonicloudTech/mouse-mcp` 发布至[官方 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.SonicloudTech%2Fmouse-mcp/versions/latest)，元数据定义于 [`server.json`](server.json)，参见[发布与验证说明](mcpb/PUBLISHING.md)。
+**MCPB 安装：** 在支持 MCPB Node 扩展的客户端中导入 `.mcpb`。0.1.2 封装 0.1.2 运行文件，不含云端凭据，语音识别默认 `disabled`，可选本地 `windows-speech`。数据默认存入 `~/.umouse-mcp-mcpb`，详见 [MCPB 中英文指南](mcpb/README.md)。已以 `io.github.SonicloudTech/mouse-mcp` 发布至[官方 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.SonicloudTech%2Fmouse-mcp/versions/latest)，元数据定义于 [`server.json`](server.json)，参见[发布与验证说明](mcpb/PUBLISHING.md)。
+
+**安全更新（v0.1.2）：** `sinicloud` 流式识别改为经 `wss://`（TLS）连接，除回环主机外拒绝明文 `ws://`。此前的旧版 ZIP / 源码构建会把实时麦克风音频与短期访问令牌经未加密的 `ws://` 传输。请升级到 v0.1.2——已有安装会自动切换到 TLS，无需改动配置。MCPB 0.1.1 不受影响（启动器仅允许 `disabled` / `windows-speech`）。详见 [SECURITY.md](SECURITY.md)。
 
 ZIP 包内包含生产环境 Node 依赖、原生 SDK DLL、语音预览浮窗和 VC 运行库。使用发布包无需执行 `npm install` 或编译；**包内不含 Node.js 本身**。
 
-**发布包与源码采用不同的安装路径：** v0.1.0 安装器注册的是旧版 stdio 入口 `mcp/dist/index.js`。下文的共享 v2 工具、原生宿主与验收实验室属于源码实现。此 ZIP 不包含该原生宿主与验收实验室，不能作为完整的共享 v2 发布包使用。发布版的具体能力以已安装服务器提供的工具列表及 ZIP 内随附 README 为准。
+**发布包与源码采用不同的安装路径：** v0.1.2 安装器注册的是旧版 stdio 入口 `mcp/dist/index.js`。下文的共享 v2 工具、原生宿主与验收实验室属于源码实现。此 ZIP 不包含该原生宿主与验收实验室，不能作为完整的共享 v2 发布包使用。发布版的具体能力以已安装服务器提供的工具列表及 ZIP 内随附 README 为准。
 
 ## 快速开始
 
@@ -111,7 +113,7 @@ ASR 在这里不是绑死某家服务的黑盒，而是一个很小的接口约�
 | `http` | 自定义转写端点：multipart WAV 进、`{"text"}` 出 |
 | `disabled` | 关闭听写；provider 缺失时优雅降级为 `asr_unavailable` |
 
-凭据只走配置通道，**每会话热读——换 key 不重启**：JSON 文件默认 `<数据目录>/sinicloud_asr.json`（字段 `appId / apiKey / apiSecret / userId / lanid / streamUrl / tokenUrl`）；环境变量 `UMSDK_ASR_APP_ID / UMSDK_ASR_API_KEY / UMSDK_ASR_API_SECRET / …` 覆盖文件值。凭据不硬编码、不打印、不入日志、不入仓库。**旧 v0.1.0 ZIP** 内置开放平台试用凭据，正式使用请替换为自己的 key。**v0.1.1 MCPB** 不含云端凭据，仅接受 `disabled`（默认）或 `windows-speech`。完整源码 provider 矩阵见 [mcp/SHARED-V2.md](mcp/SHARED-V2.md)。
+凭据只走配置通道，**每会话热读——换 key 不重启**：JSON 文件默认 `<数据目录>/sinicloud_asr.json`（字段 `appId / apiKey / apiSecret / userId / lanid / streamUrl / tokenUrl`）；环境变量 `UMSDK_ASR_APP_ID / UMSDK_ASR_API_KEY / UMSDK_ASR_API_SECRET / …` 覆盖文件值。凭据不硬编码、不打印、不入日志、不入仓库。流式端点默认 `wss://`（TLS），仅回环主机允许 `ws://`，v0.1.0 随包的明文平台地址会自动升级为 `wss://`。**旧版 ZIP** 内置面向所有用户公开的开放平台试用凭据，正式使用请替换为自己的 key。**MCPB** 不含云端凭据，仅接受 `disabled`（默认）或 `windows-speech`。完整源码 provider 矩阵见 [mcp/SHARED-V2.md](mcp/SHARED-V2.md)。
 
 ## 共享 v2 自适应定位
 
@@ -125,7 +127,7 @@ Windows 指针弹道（"提高指针精确度"）使"协议位移 → 像素"的
 
 ## 共享 v2 参考验收
 
-准备完整的共享 v2 构建后，先按[验收环境说明](mcp/acceptance/README.md)配置。实验室位于本仓库，不包含在 v0.1.0 ZIP 中。
+准备完整的共享 v2 构建后，先按[验收环境说明](mcp/acceptance/README.md)配置。实验室位于本仓库，不包含在发布 ZIP 中。
 
 32 项用例在真实浏览器页面闭环验证效果：左 / 右 / 中键计数、双击间隔、滚轮 `scrollTop`、拖拽直线度、1 px 靶心落点。
 
@@ -142,6 +144,7 @@ node run-matrix.mjs
 - 锁屏 / UAC / 安全桌面：按键动作被 `button_feedback_input_desktop_unavailable` 拒绝——这是安全属性，不是缺陷。
 - `effectConfirmed` 恒为 `false`：传输成功 ≠ 应用生效，效果以验收实验室的页面证据为准。
 - ASR 凭据只经本地配置文件与环境变量注入：不入仓库、不打印、不入日志；`recover` 必须人工携带 `--hardware-reset-confirmed`。
+- 流式识别的音频与访问令牌只经 `wss://`（TLS）传输；非回环的 `ws://` 端点在请求令牌之前即被拒绝。详见 [SECURITY.md](SECURITY.md)。
 
 <a id="faq"></a>
 
@@ -153,7 +156,7 @@ node run-matrix.mjs
 
 ### MCP 客户端应该安装哪个包？
 
-支持 MCPB Node 扩展的客户端使用 [v0.1.1 MCPB](mcpb/README.md)；stdio MCP 客户端可使用 [v0.1.0 ZIP 与手动配置](#快速开始)。两者都需要 Windows x64、Node.js 22 x64 和兼容硬件。MCPB 0.1.1 封装旧版 0.1.0 运行文件，这两个发布包均不包含共享 v2 原生宿主和验收实验室。使用源码专属示例前，先核对已安装服务器的工具列表。
+支持 MCPB Node 扩展的客户端使用 [v0.1.2 MCPB](mcpb/README.md)；stdio MCP 客户端可使用 [v0.1.2 ZIP 与手动配置](#快速开始)。两者都需要 Windows x64、Node.js 22 x64 和兼容硬件。MCPB 0.1.2 封装 0.1.2 运行文件，这两个发布包均不包含共享 v2 原生宿主和验收实验室。使用源码专属示例前，先核对已安装服务器的工具列表。
 
 ### 这个 MCP 服务器支持 macOS 或 Linux 吗？
 

@@ -1,17 +1,17 @@
 # Official MCP Registry publication / 官方 MCP Registry 发布
 
-Registry name: `io.github.SonicloudTech/mouse-mcp`. Metadata lives in [`server.json`](../server.json). MCPB 0.1.1 is a packaging release of the existing legacy 0.1.0 runtime; it is not a shared-v2 release.
+Registry name: `io.github.SonicloudTech/mouse-mcp`. Metadata lives in [`server.json`](../server.json). MCPB 0.1.2 wraps the legacy 0.1.2 runtime, a security-fix release ([SECURITY.md](../SECURITY.md)); it is not a shared-v2 release.
 
-Registry 名称为 `io.github.SonicloudTech/mouse-mcp`，元数据位于 [`server.json`](../server.json)。MCPB 0.1.1 是现有 legacy 0.1.0 运行文件的封装版本，不是共享 v2 发布版。
+Registry 名称为 `io.github.SonicloudTech/mouse-mcp`，元数据位于 [`server.json`](../server.json)。MCPB 0.1.2 封装 legacy 0.1.2 运行文件（安全修复版，见 [SECURITY.md](../SECURITY.md)），不是共享 v2 发布版。
 
 ## Build and verify / 构建与核验
 
-Download the original v0.1.0 ZIP from GitHub Releases. The builder requires its pinned SHA-256 (`6aac1c0b5c48d888cbc286ce059293a08f6eb878f21bd3262ade2a243c3615b8`), excludes the trial credential file without opening it, and preserves the runtime and third-party notices. Choose a new output directory outside the checkout.
+Download the v0.1.2 ZIP from GitHub Releases. The builder requires its pinned SHA-256 (`SOURCE_SHA256` in `mcp/scripts/build-mcpb.py`), excludes the trial credential file without opening it, and preserves the runtime and third-party notices. Choose a new output directory outside the checkout.
 
-从 GitHub Releases 下载原 v0.1.0 ZIP。构建脚本校验上述固定 SHA-256，不读取试用凭据文件的内容，保留运行文件与第三方许可。输出目录须位于仓库外且尚不存在。
+从 GitHub Releases 下载 v0.1.2 ZIP。构建脚本校验其钉定的 SHA-256（`mcp/scripts/build-mcpb.py` 中的 `SOURCE_SHA256`），不读取试用凭据文件的内容，保留运行文件与第三方许可。输出目录须位于仓库外且尚不存在。
 
 ```powershell
-python mcp/scripts/build-mcpb.py --source-zip C:/downloads/umouse-mcp-os-win-x64-0.1.0.zip --output-dir C:/builds/umouse-mcpb-0.1.1
+python mcp/scripts/build-mcpb.py --source-zip C:/downloads/umouse-mcp-os-win-x64-0.1.2.zip --output-dir C:/builds/umouse-mcpb-0.1.2
 npx --yes --package=@anthropic-ai/mcpb@2.1.2 mcpb validate mcpb/manifest.json
 ```
 

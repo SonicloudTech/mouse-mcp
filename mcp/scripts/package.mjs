@@ -247,7 +247,7 @@ ${fs.existsSync(hostIntegrationDoc) ? '| `docs/VOICE-HOST-INTEGRATION.md` | 主�
 - \`UMSDK_SPEECH_AUTO\`（默认 **1**）：语音键自动录音——按住说话松开即产出 speechCaptured 事件（含 WAV 路径）；设 0 后用 umouse_audio_record 手动模式
 - UMOUSE_SLEEP_RESET_ENABLED（默认 1）：设备连接时及每 120 秒发送 0A 03 A2。当前设备不回包，UMOUSE_SLEEP_RESET_EXPECT_ACK 默认 0，不等待/不报 ACK 超时。
 - UMOUSE_SLEEP_RESET_INTERVAL_MS（默认 120000）控制发送周期；仅其它明确支持应答的固件设 EXPECT_ACK=1 后，UMOUSE_SLEEP_RESET_ACK_TIMEOUT_MS（默认 5000）才启用，须小于发送周期。写入失败仍记录且不立即重发。
-- UMSDK_ASR_PROVIDER：Windows 默认 sinicloud（Sonicloud 开放平台流式识别，纯 TS 无 DLL 依赖）；凭据经 <数据目录>/sinicloud_asr.json 注入，环境变量 UMSDK_ASR_APP_ID / UMSDK_ASR_API_KEY / UMSDK_ASR_API_SECRET（及 USER_ID / LANID / ENDPOINT / TOKEN_URL）覆盖文件值，每会话热读、换 key 不重启；凭据不入日志、不入仓库。其它系统默认 disabled；http 必须显式配置 UMSDK_ASR_ENDPOINT 才上传音频。
+- UMSDK_ASR_PROVIDER：Windows 默认 sinicloud（Sonicloud 开放平台流式识别，纯 TS 无 DLL 依赖）；凭据经 <数据目录>/sinicloud_asr.json 注入，环境变量 UMSDK_ASR_APP_ID / UMSDK_ASR_API_KEY / UMSDK_ASR_API_SECRET（及 USER_ID / LANID / ENDPOINT / TOKEN_URL）覆盖文件值，每会话热读、换 key 不重启；凭据不入日志、不入仓库。流式地址默认 \`wss://\`（TLS），\`ws://\` 仅允许回环主机，旧版随包的明文平台地址自动升级为 \`wss://\`。其它系统默认 disabled；http 必须显式配置 UMSDK_ASR_ENDPOINT 才上传音频。
 - 免费本地替代 whisper-cpp：配置 UMSDK_ASR_EXECUTABLE（whisper-cli 绝对路径）和 UMSDK_ASR_MODEL_PATH（多语言 ggml 模型绝对路径）。UMSDK_ASR_THREADS 默认 4；CPU 离线执行，不上传音频。Whisper 程序和模型不包含在本 ZIP 中，须另行部署；不要使用仅英语的 .en 模型识别中文。
 - UMSDK_ASR_LANGUAGE（默认 zh-CN）、UMSDK_ASR_TIMEOUT_MS（默认 60000）；HTTP 可配置 UMSDK_ASR_MODEL、UMSDK_ASR_API_KEY（密钥仅放本地环境）。
 - 转写收件箱位于数据目录 voice/inbox.json；最多 100 条记录、8 个待处理任务，未确认消息不自动淘汰，处理后须 ack。原始 WAV 按录音配额保留。

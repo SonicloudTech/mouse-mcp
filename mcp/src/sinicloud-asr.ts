@@ -9,6 +9,9 @@
  *      （平台实测：鉴权头名作查询参数拼接）；连接确认帧 errCode=1000（含 sid）
  *      之后才允许推音频；二进制 PCM 16k/16bit/mono，每包必须 >80 字节，
  *      按 ~100ms/包（3200B）节奏发送；输入结束发文本帧 "end"。
+ *      streamUrl 默认 wss://（TLS）；ws:// 仅允许回环主机（本机 mock/联调），旧版明文
+ *      平台地址 ws://openapi.sinicloud.com/talentStreamAsr 静默升级为 wss——麦克风音频与
+ *      令牌同连接传输，不得明文跨网。
  *   3) 服务端文本帧 errCode：识别文字一律在 result 字段。1000 连接确认（含 sid）；
  *      1/2/3 进行中的累积中间结果（result 为至今全文，随语音推进增长，作 preview）；
  *      0 结果帧（End>0 完整句 / End==0 中间，兼容保留）；10 收尾帧——result 携带
@@ -66,6 +69,31 @@ const TOKEN_MARGIN_MS = 5 * 60_000;  // token 临期提前 5 分钟刷新
 const TOKEN_DEFAULT_TTL_MS = 2 * 60 * 60_000; // 文档：有效期 2 小时
 const CONNECT_TIMEOUT_MS = 15_000;
 const END_TIMEOUT_MS = 15_000;
+
+/** 默认流地址走 TLS：麦克风音频与访问令牌经同一连接传输，不得明文跨网 */
+export const DEFAULT_STREAM_URL = 'wss://openapi.sinicloud.com/talentStreamAsr';
+
+/**
+ * 流地址准入与归一：返回可连接的地址，不安全则返回 null。
+ *  - wss:// 一律放行；
+ *  - ws:// 仅限回环主机（localhost / 127.0.0.0/8 / ::1，供本机 mock 与联调）；
+ *  - 旧版随包配置里的明文平台地址 ws://openapi.sinicloud.com/talentStreamAsr
+ *    静默升级为 wss（平台同路径支持 TLS，升级用户零改动）；其余非回环 ws:// 一律拒绝。
+ * 音频与令牌同连接明文传输会被在路攻击者窃听与篡改；拒绝发生在取 token 之前。
+ */
+export function resolveStreamUrl(url: string): string | null {
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return null; }
+  if (parsed.protocol === 'wss:') return url;
+  if (parsed.protocol !== 'ws:') return null;
+  const host = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  const isLoopback = host === 'localhost' || host === '::1'
+    || (/^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host) && host.split('.').every(octet => Number(octet) <= 255));
+  if (isLoopback) return url;
+  if (parsed.hostname === 'openapi.sinicloud.com' && parsed.pathname === '/talentStreamAsr'
+    && !parsed.search && !parsed.hash && parsed.port === '') return DEFAULT_STREAM_URL;
+  return null;
+}
 
 /** md5(appId + apiKey + timeStamp + apiSecret) —— 平台签名规则 */
 function tokenSign(appId: string, apiKey: string, timeStampSec: number, apiSecret: string): string {
@@ -275,9 +303,13 @@ export function createSinicloudStreamFactory(options: SinicloudStreamOptions): A
       };
     };
 
+    /** 准入并归一后的流地址；不安全返回 null（在取 token 之前就拒绝） */
+    const streamUrlOf = (creds: SinicloudCredentials): string | null =>
+      resolveStreamUrl(creds.streamUrl ?? DEFAULT_STREAM_URL);
+
     const openSocket = (creds: SinicloudCredentials, token: string): void => {
-      const streamUrl = creds.streamUrl ?? 'ws://openapi.sinicloud.com/talentStreamAsr';
-      if (!/^wss?:\/\//.test(streamUrl)) { fail('sinicloud_stream_url_invalid'); return; }
+      const streamUrl = streamUrlOf(creds);
+      if (!streamUrl) { fail('sinicloud_stream_url_invalid'); return; }
       // 鉴权以「头名作查询参数」拼接（平台实测要求）：X-SC-Authorization=token、X-SC-User-Id
       const url = `${streamUrl}?X-SC-Authorization=${encodeURIComponent(token)}&X-SC-User-Id=${encodeURIComponent(creds.userId ?? 'umouse-mcp')}&lanid=${creds.lanid ?? 0}`;
       let s: SinicloudSocket;
@@ -308,6 +340,7 @@ export function createSinicloudStreamFactory(options: SinicloudStreamOptions): A
       let creds: SinicloudCredentials;
       try { creds = options.credentials(); } catch { fail('sinicloud_credentials_invalid'); return; }
       if (!creds.appId || !creds.apiKey || !creds.apiSecret) { fail('sinicloud_credentials_missing'); return; }
+      if (!streamUrlOf(creds)) { fail('sinicloud_stream_url_invalid'); return; } // 明文跨网：取 token 之前即拒绝
       let token: string;
       try { token = await clientFor(creds).get(); } catch (error) {
         fail(error instanceof Error && /^sinicloud_token_/.test(error.message) ? error.message : 'sinicloud_token_failed');

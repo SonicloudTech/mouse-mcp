@@ -10,7 +10,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createTranscriber, type TranscriberConfig } from './transcriber.js';
-import type { SinicloudCredentials } from './sinicloud-asr.js';
+import { DEFAULT_STREAM_URL, type SinicloudCredentials } from './sinicloud-asr.js';
 
 /** 测试能力声明（v2：按设备声明，不写成产品默认） */
 export type TestCapabilityProfile = Record<string, Record<string, 'supported' | 'unsupported' | 'unknown'>>;
@@ -211,7 +211,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BridgeConfig {
   // 环境变量覆盖（环境变量优先）。文件可在运行期修改——provider 每次会话 begin
   // 重新 load()，换 key 不用重启。凭据不打印、不入日志。环境变量：
   //   UMSDK_ASR_APP_ID / UMSDK_ASR_API_KEY / UMSDK_ASR_API_SECRET /
-  //   UMSDK_ASR_USER_ID / UMSDK_ASR_LANID / UMSDK_ASR_ENDPOINT(流式 ws) / UMSDK_ASR_TOKEN_URL
+  //   UMSDK_ASR_USER_ID / UMSDK_ASR_LANID / UMSDK_ASR_ENDPOINT(流式 wss；ws:// 仅限回环主机) / UMSDK_ASR_TOKEN_URL
   const asrSinicloudPath = path.resolve((env.UMSDK_ASR_SINICLOUD_CONFIG ?? '').trim()
     || path.join(dataDir, 'sinicloud_asr.json'));
   const asrSinicloudTimeoutMs = configInteger(env.UMSDK_ASR_TIMEOUT_MS, 60000, 100, 300000, 'UMSDK_ASR_TIMEOUT_MS');
@@ -227,7 +227,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BridgeConfig {
       apiSecret: trimStr(env.UMSDK_ASR_API_SECRET) ?? fromFile('apiSecret') ?? '',
       userId: trimStr(env.UMSDK_ASR_USER_ID) ?? fromFile('userId') ?? 'umouse-mcp',
       lanid: Number.isInteger(lanid) && lanid >= 0 && lanid <= 255 ? lanid : 0,
-      streamUrl: trimStr(env.UMSDK_ASR_ENDPOINT) ?? fromFile('streamUrl') ?? 'ws://openapi.sinicloud.com/talentStreamAsr',
+      streamUrl: trimStr(env.UMSDK_ASR_ENDPOINT) ?? fromFile('streamUrl') ?? DEFAULT_STREAM_URL,
       tokenUrl: trimStr(env.UMSDK_ASR_TOKEN_URL) ?? fromFile('tokenUrl') ?? 'https://openapi.sinicloud.com/api/auth/get_token',
     };
   };
